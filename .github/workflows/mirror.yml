@@ -1,0 +1,19 @@
+name: Mirror
+on:
+  push:
+  schedule:
+    - cron: '0 3 * * 0'      # nedeljom u 3:00 UTC
+  workflow_dispatch:          # i ručno, dugmetom
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mirror klon sa GitHub-a
+        run: git clone --mirror "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" repo.git
+      - name: Push na GitLab
+        env:
+          KEY: ${{ secrets.MIRROR_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh && echo "$KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan gitlab.com >> ~/.ssh/known_hosts
+          cd repo.git && git push --mirror git@gitlab.com:srdapp-rs-group/${{ github.event.repository.name }}.git
