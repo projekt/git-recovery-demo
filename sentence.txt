@@ -1,1 +1,1 @@
-Git remembers every version, even the ones I delete.
+Git remembers every version of this file.
